@@ -57,10 +57,11 @@ services:
           memory: 1G
 
   kuzu:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: spectra-backend:latest
     container_name: spectra-kuzu
+    depends_on:
+      backend:
+        condition: service_started
     restart: unless-stopped
     command:
       - python
@@ -187,6 +188,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    image: spectra-backend:latest
     container_name: spectra-backend
     restart: unless-stopped
     env_file:
@@ -264,9 +266,6 @@ services:
           memory: 512M
 
   worker-signature:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.worker
     image: spectra-worker:latest
     container_name: spectra-worker-signature
     restart: unless-stopped
@@ -287,9 +286,6 @@ services:
       - spectra-internal
 
   worker-supervised:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.worker
     image: spectra-worker:latest
     container_name: spectra-worker-supervised
     restart: unless-stopped
@@ -311,9 +307,6 @@ services:
       - spectra-internal
 
   worker-unsupervised:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.worker
     image: spectra-worker:latest
     container_name: spectra-worker-unsupervised
     restart: unless-stopped
@@ -335,9 +328,6 @@ services:
       - spectra-internal
 
   worker-graph:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.worker
     image: spectra-worker:latest
     container_name: spectra-worker-graph
     restart: unless-stopped
@@ -359,9 +349,6 @@ services:
       - spectra-internal
 
   worker-fusion:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile.worker
     image: spectra-worker:latest
     container_name: spectra-worker-fusion
     restart: unless-stopped
