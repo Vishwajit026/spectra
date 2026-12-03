@@ -369,6 +369,22 @@ services:
     networks:
       - spectra-internal
 
+  live-sensor:
+    image: spectra-backend:latest
+    container_name: spectra-live-sensor
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    command: ["python", "/app/scripts/live_sensor.py"]
+    environment:
+      SPECTRA_INGEST_URL: http://127.0.0.1:8000/api/v1/ingest/eve
+      API_KEY: ${API_KEY:-test}
+      SENSOR_POLL_SEC: "2.0"
+    depends_on:
+      backend:
+        condition: service_healthy
+
   frontend:
     build:
       context: ./frontend
