@@ -140,7 +140,7 @@ services:
           memory: 256M
 
   minio:
-    image: minio/minio:latest
+    image: quay.io/minio/minio:latest
     container_name: spectra-minio
     restart: unless-stopped
     env_file:
