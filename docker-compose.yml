@@ -82,7 +82,7 @@ services:
     networks:
       - spectra-internal
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -215,7 +215,7 @@ services:
       - spectra-internal
       - spectra-external
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -230,6 +230,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker
     restart: unless-stopped
     env_file:
@@ -266,6 +267,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker-signature
     restart: unless-stopped
     env_file:
@@ -288,6 +290,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker-supervised
     restart: unless-stopped
     env_file:
@@ -311,6 +314,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker-unsupervised
     restart: unless-stopped
     env_file:
@@ -334,6 +338,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker-graph
     restart: unless-stopped
     env_file:
@@ -357,6 +362,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+    image: spectra-worker:latest
     container_name: spectra-worker-fusion
     restart: unless-stopped
     env_file:
