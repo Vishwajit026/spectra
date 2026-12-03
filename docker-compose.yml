@@ -57,9 +57,24 @@ services:
           memory: 1G
 
   kuzu:
-    image: kuzudb/kuzu:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: spectra-kuzu
     restart: unless-stopped
+    command:
+      - python
+      - -c
+      - |
+        import http.server, json, kuzu
+        db = kuzu.Database('/database/spectra.kuzu')
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200 if self.path == '/health' else 404)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({'status': 'ok'}).encode())
+        http.server.HTTPServer(('0.0.0.0', 8000), H).serve_forever()
     ports:
       - "8001:8000"
     volumes:
