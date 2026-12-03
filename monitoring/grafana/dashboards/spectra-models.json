@@ -1,0 +1,11 @@
+{
+  "title": "Spectra Model Health",
+  "uid": "spectra-models",
+  "panels": [
+    {
+      "title": "Model Load Status",
+      "type": "stat",
+      "targets": [{ "expr": "model_load_status", "legendFormat": "{{model}}" }]
+    }
+  ]
+}

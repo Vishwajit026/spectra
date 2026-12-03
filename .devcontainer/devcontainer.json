@@ -1,0 +1,21 @@
+{
+  "name": "Spectra NIDS",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.11" }
+  },
+  "forwardPorts": [3000, 8000, 9001],
+  "portsAttributes": {
+    "3000": { "label": "Spectra Dashboard", "onAutoForward": "openBrowser" },
+    "8000": { "label": "Spectra API & Docs", "onAutoForward": "notify" },
+    "9001": { "label": "MinIO Console", "onAutoForward": "ignore" }
+  },
+  "postCreateCommand": "cp -n .env.example .env || true",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  }
+}

@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: 0 0% 100%;
+    --bg-secondary: 0 0% 97%;
+    --bg-tertiary: 0 0% 92%;
+    --fg-primary: 224 71% 4%;
+    --fg-secondary: 224 15% 25%;
+    --fg-muted: 224 15% 45%;
+    --border: 224 15% 88%;
+    --ring: 220 90% 56%;
+    /* Threat colors */
+    --threat-critical: 0 84% 60%;
+    --threat-high: 15 84% 55%;
+    --threat-medium: 38 92% 50%;
+    --threat-low: 142 76% 36%;
+    --threat-info: 220 90% 56%;
+    /* Chart palette */
+    --chart-1: 220 90% 56%;
+    --chart-2: 142 76% 36%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 0 84% 60%;
+    --chart-5: 280 65% 60%;
+    --chart-6: 15 84% 55%;
+  }
+
+  .dark {
+    --bg-primary: 224 71% 4%;
+    --bg-secondary: 224 71% 6%;
+    --bg-tertiary: 224 25% 10%;
+    --fg-primary: 210 40% 98%;
+    --fg-secondary: 215 20% 75%;
+    --fg-muted: 215 20% 55%;
+    --border: 224 25% 18%;
+    --ring: 220 90% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-[hsl(var(--bg-primary))] text-[hsl(var(--fg-primary))] antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-[hsl(var(--bg-primary))];
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+}

@@ -1,0 +1,1 @@
+"""Graph GNN detection worker."""

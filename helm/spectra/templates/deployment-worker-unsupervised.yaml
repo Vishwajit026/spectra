@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "spectra.fullname" . }}-worker-unsupervised
+  labels:
+    {{- include "spectra.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.workers.unsupervised.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: worker-unsupervised
+  template:
+    metadata:
+      labels:
+        {{- include "spectra.labels" . | nindent 8 }}
+        app.kubernetes.io/component: worker-unsupervised
+    spec:
+      containers:
+        - name: worker
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.workers.image }}"
+          command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "unsupervised", "--loglevel=info"]
+          envFrom:
+            - configMapRef: { name: "{{ include \"spectra.fullname\" . }}-config" }
+          resources:
+            {{- toYaml .Values.workers.unsupervised.resources | nindent 12 }}

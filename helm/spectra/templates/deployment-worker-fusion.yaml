@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "spectra.fullname" . }}-worker-fusion
+  labels:
+    {{- include "spectra.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.workers.fusion.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: worker-fusion
+  template:
+    metadata:
+      labels:
+        {{- include "spectra.labels" . | nindent 8 }}
+        app.kubernetes.io/component: worker-fusion
+    spec:
+      containers:
+        - name: worker
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.workers.image }}"
+          command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "fusion", "--loglevel=info"]
+          envFrom:
+            - configMapRef: { name: "{{ include \"spectra.fullname\" . }}-config" }
+          resources:
+            {{- toYaml .Values.workers.fusion.resources | nindent 12 }}

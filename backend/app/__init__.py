@@ -1,0 +1,1 @@
+"""Spectra backend application package."""

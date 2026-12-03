@@ -1,0 +1,24 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "spectra.fullname" . }}-role
+  labels:
+    {{- include "spectra.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "spectra.fullname" . }}-rb
+  labels:
+    {{- include "spectra.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "spectra.fullname" . }}-role
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "spectra.fullname" . }}-sa

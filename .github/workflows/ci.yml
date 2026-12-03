@@ -1,0 +1,92 @@
+name: Spectra CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Install backend deps
+        working-directory: backend
+        run: uv sync --all-extras
+      - name: Lint
+        working-directory: backend
+        run: uv run ruff check . ../ml
+      - name: Typecheck
+        working-directory: backend
+        run: uv run mypy --strict app
+      - name: Test
+        working-directory: backend
+        run: uv run pytest -x --cov=app --cov-fail-under=90
+      - name: Security lint
+        working-directory: backend
+        run: uv run bandit -r app/ -ll
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Test
+        working-directory: frontend
+        run: npm test
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  docker:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build -t spectra/backend:${{ github.sha }} -f backend/Dockerfile .
+          docker build -t spectra/frontend:${{ github.sha }} ./frontend
+          docker build -t spectra/worker:${{ github.sha }} -f backend/Dockerfile.worker .
+      - name: Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: spectra/backend:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  deploy-staging:
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy staging
+        run: echo "helm upgrade --install spectra ./helm/spectra -f ./helm/spectra/values-staging.yaml --namespace staging"
+
+  deploy-prod:
+    needs: deploy-staging
+    if: github.event_name == 'release'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy production
+        run: echo "helm upgrade --install spectra ./helm/spectra -f ./helm/spectra/values-prod.yaml --namespace prod"

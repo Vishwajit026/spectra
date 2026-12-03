@@ -1,0 +1,65 @@
+global:
+  imageRegistry: ghcr.io
+  imagePullSecrets: [ghcr-secret]
+  domain: spectra.company.com
+  tlsSecret: spectra-tls
+
+backend:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilization: 70
+  resources:
+    limits: { cpu: "2000m", memory: "2Gi" }
+    requests: { cpu: "500m", memory: "1Gi" }
+
+workers:
+  signature: { replicaCount: 2, resources: { limits: { cpu: "1000m", memory: "1Gi" } } }
+  supervised: { replicaCount: 2, resources: { limits: { cpu: "2000m", memory: "4Gi" } } }
+  unsupervised: { replicaCount: 2, resources: { limits: { cpu: "1000m", memory: "2Gi" } } }
+  graph: { replicaCount: 1, resources: { limits: { cpu: "2000m", memory: "4Gi" } } }
+  fusion: { replicaCount: 2, resources: { limits: { cpu: "1000m", memory: "1Gi" } } }
+
+frontend:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+
+timescaledb:
+  persistence: { size: 100Gi }
+  resources: { limits: { cpu: "4000m", memory: "16Gi" } }
+
+elasticsearch:
+  replicas: 3
+  resources: { limits: { cpu: "2000m", memory: "8Gi" } }
+  persistence: { size: 50Gi }
+
+kafka:
+  replicas: 3
+  persistence: { size: 100Gi }
+
+redis:
+  cluster:
+    enabled: true
+    nodes: 6
+
+minio:
+  replicas: 4
+  persistence: { size: 50Gi }
+
+monitoring:
+  grafana:
+    enabled: true
+    dashboards:
+      spectra-alerts: true
+      spectra-latency: true
+      spectra-throughput: true
+      spectra-models: true
+  loki:
+    enabled: true
+  tempo:
+    enabled: true

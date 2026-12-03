@@ -1,0 +1,16 @@
+{
+  "title": "Spectra Throughput",
+  "uid": "spectra-throughput",
+  "panels": [
+    {
+      "title": "Detections by Engine",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (source) (rate(detections_total[1m]))",
+          "legendFormat": "{{source}}"
+        }
+      ]
+    }
+  ]
+}

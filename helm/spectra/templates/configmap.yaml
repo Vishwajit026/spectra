@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "spectra.fullname" . }}-config
+  labels:
+    {{- include "spectra.labels" . | nindent 4 }}
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  KAFKA_BOOTSTRAP_SERVERS: "{{ .Release.Name }}-kafka:9092"
+  REDIS_HOST: "{{ .Release.Name }}-redis-master"
+  POSTGRES_HOST: "{{ .Release.Name }}-postgresql"
+  POSTGRES_DB: "spectra"
+  MINIO_ENDPOINT: "{{ .Release.Name }}-minio:9000"

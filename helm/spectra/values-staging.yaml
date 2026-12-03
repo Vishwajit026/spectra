@@ -1,0 +1,20 @@
+global:
+  imageRegistry: ghcr.io
+  imagePullSecrets: [ghcr-secret]
+  domain: staging.spectra.company.com
+  tlsSecret: spectra-staging-tls
+
+backend:
+  replicaCount: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilization: 75
+
+frontend:
+  replicaCount: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6

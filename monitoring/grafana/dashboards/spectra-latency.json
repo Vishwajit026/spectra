@@ -1,0 +1,16 @@
+{
+  "title": "Spectra Detection Latency",
+  "uid": "spectra-latency",
+  "panels": [
+    {
+      "title": "Worker Detection Latency p95",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(detection_latency_seconds_bucket[5m])) by (le, source))",
+          "legendFormat": "{{source}} p95"
+        }
+      ]
+    }
+  ]
+}

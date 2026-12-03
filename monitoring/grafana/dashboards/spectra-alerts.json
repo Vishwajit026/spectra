@@ -1,0 +1,26 @@
+{
+  "title": "Spectra Alerts",
+  "uid": "spectra-alerts",
+  "panels": [
+    {
+      "title": "Alerts/sec",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(detections_total[5m])", "legendFormat": "{{source}}" }]
+    },
+    {
+      "title": "Severity Distribution",
+      "type": "piechart",
+      "targets": [{ "expr": "sum by (severity) (detections_total)" }]
+    },
+    {
+      "title": "Top MITRE Techniques",
+      "type": "table",
+      "targets": [{ "expr": "topk(10, sum by (technique) (mitre_detections_total))" }]
+    },
+    {
+      "title": "FP/Day Trend",
+      "type": "timeseries",
+      "targets": [{ "expr": "model_false_positives_per_day" }]
+    }
+  ]
+}
