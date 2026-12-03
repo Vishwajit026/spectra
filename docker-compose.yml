@@ -155,7 +155,7 @@ services:
           memory: 256M
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: spectra-minio
     restart: unless-stopped
     env_file:
@@ -163,10 +163,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
-    entrypoint:
-      - /bin/sh
-      - -c
-      - "mkdir -p /data/pcaps /data/models /data/artifacts && exec minio server /data --console-address ':9001'"
+    command: ["server", "/data", "--console-address", ":9001"]
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -175,7 +172,7 @@ services:
     networks:
       - spectra-internal
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "minio", "--version"]
       interval: 10s
       timeout: 5s
       retries: 5
